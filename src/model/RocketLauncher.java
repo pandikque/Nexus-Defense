@@ -1,0 +1,52 @@
+package model;
+
+import java.util.List;
+
+//Disusun dengan bantuan Chat GPT
+public class RocketLauncher extends Tower {
+
+    private double splashRadius;
+
+    public RocketLauncher(double x, double y) {
+        super(x, y, 40, 100);
+        this.splashRadius = 60;
+    }
+
+    //Serang musuh ke 1 target
+    @Override 
+    public void attack(Enemy target) {
+        if (target != null && !target.isDead() && isInRange(target)) {
+            target.takeDamage(getDamage());
+        }
+    }
+
+    //splash damage
+    public void attackArea(Enemy target, List<Enemy> enemies) {
+        if (target == null || target.isDead() || !isInRange(target)){
+            return;
+        }
+
+        double impactX = target.getX();
+        double impactY = target.getY();
+
+        for (Enemy enemy : enemies){
+            if (enemy !=null && !enemy.isDead()){
+                double dx = enemy.getX() - impactX;
+                double dy = enemy.getY() - impactY;
+
+                double distance = Math.hypot(dx, dy);
+
+                if(distance <= splashRadius) {
+                    enemy.takeDamage(getDamage());
+                }
+            }
+        }
+    }
+
+    @Override 
+    public void update(double deltaTime){}
+
+    public  double getSplashRadius(){
+        return splashRadius;
+    }
+}
