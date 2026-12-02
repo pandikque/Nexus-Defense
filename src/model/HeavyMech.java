@@ -18,4 +18,16 @@ public class HeavyMech extends Enemy {
     public void move(double deltaTime) {
         moveTowards(targetX, targetY, deltaTime);
     }
+
+    
+    @Override
+    public int getCreditReward() {
+        return 100;
+    }
+
+    // Mengambil reward score ketika musuh dikalahkan
+    @Override
+    public int getScoreReward() {
+        return 500;
+    }
 }

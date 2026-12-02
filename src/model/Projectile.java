@@ -13,6 +13,12 @@ public class Projectile extends GameObject {
         this.speed = speed;
         this.damage = damage;
         this.hit = false;
+
+        if (speed <= 0 || damage <= 0){
+            throw new IllegalArgumentException(
+                "Speed harus positif dan damage tidak boleh negatif."
+            );
+        }
     }
 
     @Override 

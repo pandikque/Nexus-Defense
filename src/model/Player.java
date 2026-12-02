@@ -15,6 +15,14 @@ public class Player {
         this.score = 0;
     }
 
+    //constructor dengan parameter tambahan untuk credits   
+    public Player(int playerId, String username, int credits) {
+        this.playerId = playerId;
+        this.username = username;
+        this.credits = credits;
+        this.score = 0;
+    }
+
     //nambah credit
     public void addCredits(int amount) {
         if (amount > 0) {

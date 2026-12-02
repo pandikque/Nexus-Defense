@@ -90,4 +90,10 @@ public abstract class Enemy extends GameObject implements Damageable {
             setPosition(getX() + moveX, getY() + moveY);
         }
     }
+
+    // Mengambil reward credit ketika musuh dikalahkan
+    public abstract int getCreditReward();
+
+    // Mengambil reward score ketika musuh dikalahkan
+    public abstract int getScoreReward();
 }

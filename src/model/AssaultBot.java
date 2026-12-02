@@ -17,4 +17,17 @@ public class AssaultBot extends Enemy{
     public void move(double deltaTime) {
         moveTowards(targetX, targetY, deltaTime);
     }
+
+
+    // Mengambil reward credit ketika musuh dikalahkan
+    @Override
+    public int getCreditReward() {
+        return 50;
+    }
+
+    // Mengambil reward score ketika musuh dikalahkan
+    @Override
+    public int getScoreReward() {
+        return 200;
+    }
 }

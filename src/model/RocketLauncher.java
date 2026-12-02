@@ -10,6 +10,7 @@ public class RocketLauncher extends Tower {
     public RocketLauncher(double x, double y) {
         super(x, y, 40, 100);
         this.splashRadius = 60;
+        setAttackCooldown(1.5);
     }
 
     //Serang musuh ke 1 target
@@ -44,7 +45,9 @@ public class RocketLauncher extends Tower {
     }
 
     @Override 
-    public void update(double deltaTime){}
+    public void update(double deltaTime){
+        super.update(deltaTime);
+    }
 
     public  double getSplashRadius(){
         return splashRadius;

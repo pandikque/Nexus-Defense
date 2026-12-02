@@ -10,6 +10,7 @@ public class IceTower extends Tower {
         super(x, y, 10, 120);
         this.slowMultiplier = 0.5;
         this.slowDuration = 3.0;
+        setAttackCooldown(1.0);
     }
 
     //nyerang musung dan ngasih efek slow
@@ -22,7 +23,9 @@ public class IceTower extends Tower {
     }
 
     @Override 
-    public void update(double deltaTime){}
+    public void update(double deltaTime){
+        super.update(deltaTime);
+    }
 
     public  double getSlowMultiplier(){
         return slowMultiplier;

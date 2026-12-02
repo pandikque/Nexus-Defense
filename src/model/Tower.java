@@ -1,3 +1,4 @@
+
 package model;
 
 import interfaces.Attackable;
@@ -6,53 +7,86 @@ import interfaces.Upgradable;
 // Kode disusun dengan bantuan ChatGPT sebagai pendamping pembelajaran.
 public abstract class Tower extends GameObject implements Attackable, Upgradable {
 
-    //Atribut tower
     private double damage;
     private double range;
     private int level;
 
-    // konstruksi
-    public Tower(double x, double y, double damage, double range){
+    // Cooldown serangan
+    private double attackCooldown;
+    private double cooldownRemaining;
+
+    public Tower(double x, double y, double damage, double range) {
         super(x, y);
         this.damage = damage;
         this.range = range;
         this.level = 1;
+
+        this.attackCooldown = 1.0;
+        this.cooldownRemaining = 0;
     }
 
-    
-        //serang musuh
-        @Override 
-        public abstract void attack(Enemy target);
+    @Override
+    public abstract void attack(Enemy target);
 
-        //chek posisi musuh
-        public boolean isInRange(Enemy target) {
-            double dx = target.getX() - getX();
-            double dy = target.getY() - getY();
+    // Mengatur cooldown tower
+    public void setAttackCooldown(double cooldown) {
+        if (cooldown > 0) {
+            attackCooldown = cooldown;
+        }
+    }
 
-            double distance = Math.hypot(dx, dy);
+    // Memeriksa apakah tower boleh menyerang
+    public boolean canAttack() {
+        return cooldownRemaining <= 0;
+    }
 
-            return distance <= range;
+    // Memulai cooldown setelah menyerang
+    public void resetAttackCooldown() {
+        cooldownRemaining = attackCooldown;
+    }
+
+    // Memperbarui cooldown
+    @Override
+    public void update(double deltaTime) {
+        if (cooldownRemaining > 0) {
+            cooldownRemaining -= deltaTime;
+
+            if (cooldownRemaining < 0) {
+                cooldownRemaining = 0;
+            }
+        }
+    }
+
+    // Memeriksa jarak musuh
+    public boolean isInRange(Enemy target) {
+        if (target == null) {
+            return false;
         }
 
-        //upgrade
-        @Override 
-        public void upgrade() {
-            level++;
-            damage += 10;
-        }
+        double dx = target.getX() - getX();
+        double dy = target.getY() - getY();
 
-        //ambil damage
-        public double getDamage(){
-            return damage;
-        }
+        double distance = Math.hypot(dx, dy);
 
-        // range tower
-        public double getRange(){
-            return range;
-        }
+        return distance <= range;
+    }
 
-        //level tower
-        public int getLevel(){
-            return  level;
-        }
+    // Upgrade tower
+    @Override
+    public void upgrade() {
+        level++;
+        damage += 10;
+    }
+
+    public double getDamage() {
+        return damage;
+    }
+
+    public double getRange() {
+        return range;
+    }
+
+    public int getLevel() {
+        return level;
+    }
 }

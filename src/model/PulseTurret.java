@@ -6,6 +6,7 @@ public class PulseTurret extends Tower {
     // Constructor
     public PulseTurret(double x, double y) {
         super(x, y, 20, 150);
+        setAttackCooldown(1.0);
     }
 
     //Serang musuh
@@ -19,6 +20,6 @@ public class PulseTurret extends Tower {
     //pergerakan tower
     @Override 
     public void update(double deltaTime){
-        //tower ga gerak
+        super.update(deltaTime);
     }
 }

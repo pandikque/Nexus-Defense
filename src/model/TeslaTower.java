@@ -10,6 +10,7 @@ public class TeslaTower extends Tower {
     public TeslaTower(double x, double y) {
         super(x, y, 15, 130);
         this.maxTargets = 3;
+        setAttackCooldown(1.3);
     }
 
     //chain attack
@@ -38,7 +39,7 @@ public class TeslaTower extends Tower {
 
     @Override
     public void update(double deltaTime){
-        //gak gerak
+        super.update(deltaTime);
     }
 
     public int getMaxTargets() {
