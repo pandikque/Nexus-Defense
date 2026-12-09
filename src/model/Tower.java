@@ -3,6 +3,7 @@ package model;
 
 import interfaces.Attackable;
 import interfaces.Upgradable;
+import java.util.List;
 
 // Kode disusun dengan bantuan ChatGPT sebagai pendamping pembelajaran.
 public abstract class Tower extends GameObject implements Attackable, Upgradable {
@@ -27,6 +28,19 @@ public abstract class Tower extends GameObject implements Attackable, Upgradable
 
     @Override
     public abstract void attack(Enemy target);
+
+    // Perilaku serangan banyak target ditentukan oleh subclass.
+    public void attackTargets(List<Enemy> enemies) {
+        if (enemies == null) return;
+        for (Enemy enemy : enemies) {
+            if (enemy != null && !enemy.isDead() && isInRange(enemy)) {
+                attack(enemy);
+                return;
+            }
+        }
+    }
+
+    public abstract String getTowerType();
 
     // Mengatur cooldown tower
     public void setAttackCooldown(double cooldown) {

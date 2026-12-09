@@ -22,4 +22,7 @@ public class PulseTurret extends Tower {
     public void update(double deltaTime){
         super.update(deltaTime);
     }
+    @Override
+    public String getTowerType() { return "PulseTurret"; }
+
 }

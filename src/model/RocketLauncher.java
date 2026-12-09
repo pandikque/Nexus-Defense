@@ -52,4 +52,21 @@ public class RocketLauncher extends Tower {
     public  double getSplashRadius(){
         return splashRadius;
     }
+    @Override
+    public String getTowerType() { return "RocketLauncher"; }
+
+
+    @Override
+    public void attackTargets(List<Enemy> enemies) {
+        if (enemies == null) return;
+        Enemy target = null;
+        for (Enemy enemy : enemies) {
+            if (enemy != null && !enemy.isDead() && isInRange(enemy)) {
+                target = enemy;
+                break;
+            }
+        }
+        if (target != null) attackArea(target, enemies);
+    }
+
 }

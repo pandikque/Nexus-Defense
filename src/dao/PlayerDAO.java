@@ -9,6 +9,8 @@ import java.sql.SQLException;
 
 import database.DatabaseConnection;
 import model.Player;
+import exception.InvalidPlayerException;
+import exception.DataAccessException;
 
 // Kode disusun dengan bantuan ChatGPT sebagai pendamping pembelajaran.
 public class PlayerDAO {
@@ -107,5 +109,59 @@ public class PlayerDAO {
             return statement.executeUpdate() > 0;
         }
     }
+
+    // Mengambil seluruh profil untuk fitur pengelolaan pemain.
+    public java.util.List<Player> getAllPlayers() throws SQLException {
+        java.util.List<Player> players = new java.util.ArrayList<>();
+        String sql = "SELECT player_id, username, credits FROM players ORDER BY username";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                players.add(new Player(result.getInt("player_id"),
+                        result.getString("username"), result.getInt("credits")));
+            }
+        }
+        return players;
+    }
+
+    public boolean updateUsername(int playerId, String username) throws SQLException {
+        if (playerId <= 0 || username == null || username.trim().isEmpty()
+                || username.trim().length() > 50) return false;
+        String sql = "UPDATE players SET username = ? WHERE player_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, username.trim());
+            statement.setInt(2, playerId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deletePlayer(int playerId) throws SQLException {
+        if (playerId <= 0) return false;
+        String sql = "DELETE FROM players WHERE player_id = ?";
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, playerId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public Player findPlayerOrThrow(String username)
+            throws InvalidPlayerException, DataAccessException {
+        if (username == null || username.trim().isEmpty()) {
+            throw new InvalidPlayerException("Username wajib diisi.");
+        }
+        try {
+            Player player = getPlayerByUsername(username.trim());
+            if (player == null) {
+                throw new InvalidPlayerException("Profil pemain tidak ditemukan.");
+            }
+            return player;
+        } catch (SQLException ex) {
+            throw new DataAccessException("Database tidak dapat diakses.", ex);
+        }
+    }
+
 }
 

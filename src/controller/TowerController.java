@@ -3,12 +3,16 @@ package controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 import model.Player;
 import model.Tower;
 
 import manager.EconomyManager;
 import factory.TowerFactory;
+import exception.InsufficientCreditsException;
+import exception.InvalidPlayerException;
 
 public class TowerController {
 
@@ -65,4 +69,31 @@ public class TowerController {
     public List<Tower> getTowers() {
         return new ArrayList<>(towers);
     }
+
+    public void buyTowerOrThrow(String towerType, double x, double y)
+            throws InvalidPlayerException, InsufficientCreditsException {
+        if (player == null) {
+            throw new InvalidPlayerException("Profil pemain tidak tersedia.");
+        }
+        int cost = economyManager.getTowerCost(towerType);
+        if (cost <= 0) {
+            throw new InvalidPlayerException("Jenis tower tidak dikenal.");
+        }
+        if (player.getCredits() < cost) {
+            throw new InsufficientCreditsException("Kredit tidak cukup untuk membeli tower ini.");
+        }
+        if (!buyTower(towerType, x, y)) {
+            throw new InvalidPlayerException("Tower gagal dipasang.");
+        }
+    }
+
+
+    public Map<String, Integer> getTowerCounts() {
+        Map<String, Integer> counts = new HashMap<>();
+        for (Tower tower : towers) {
+            counts.merge(tower.getTowerType(), 1, Integer::sum);
+        }
+        return counts;
+    }
+
 }

@@ -62,4 +62,8 @@ public class Player {
     public int getScore(){
         return score;
     }
+
+    public void setScore(int score) {
+        if (score >= 0) this.score = score;
+    }
 }

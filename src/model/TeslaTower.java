@@ -45,4 +45,13 @@ public class TeslaTower extends Tower {
     public int getMaxTargets() {
         return maxTargets;
     }
+    @Override
+    public String getTowerType() { return "TeslaTower"; }
+
+
+    @Override
+    public void attackTargets(List<Enemy> enemies) {
+        attackChain(enemies);
+    }
+
 }

@@ -16,8 +16,13 @@ public class WaveManager {
 
     private List<Enemy> enemies;
     private EnemyFactory enemyFactory;
+    private String difficulty;
 
     public WaveManager() {
+        this("Normal");
+    }
+
+    public WaveManager(String difficulty) {
         currentWave = 0;
         enemiesToSpawn = 0;
         spawnTimer = 0;
@@ -25,6 +30,8 @@ public class WaveManager {
 
         enemies = new ArrayList<>();
         enemyFactory = new EnemyFactory();
+        this.difficulty = ("Easy".equals(difficulty) || "Hard".equals(difficulty))
+                ? difficulty : "Normal";
     }
 
     // Memulai wave baru
@@ -36,7 +43,16 @@ public class WaveManager {
 
         currentWave++;
 
-        enemiesToSpawn = 5 + (currentWave * 2);
+        if ("Easy".equals(difficulty)) {
+            enemiesToSpawn = 4 + currentWave;
+            spawnInterval = 2.5;
+        } else if ("Hard".equals(difficulty)) {
+            enemiesToSpawn = 7 + (currentWave * 3);
+            spawnInterval = 1.5;
+        } else {
+            enemiesToSpawn = 5 + (currentWave * 2);
+            spawnInterval = 2.0;
+        }
         spawnTimer = 0;
     }
 
@@ -90,4 +106,20 @@ public class WaveManager {
     public boolean isWaveFinished() {
         return enemiesToSpawn == 0 && enemies.isEmpty();
     }
+
+    // Mengambil jumlah musuh yang belum di-spawn
+    public int getEnemiesToSpawn() {
+        return enemiesToSpawn;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public void setCurrentWaveBeforeStart(int completedWave) {
+        if (currentWave == 0 && completedWave >= 0) {
+            currentWave = completedWave;
+        }
+    }
+
 }

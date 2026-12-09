@@ -11,8 +11,12 @@ public class GameController {
 
     // Constructor
     public GameController(Player player) {
+        this(player, "Normal");
+    }
 
-        gameManager = new GameManager(player);
+    public GameController(Player player, String difficulty) {
+
+        gameManager = new GameManager(player, difficulty);
         towerController = new TowerController(player);
     }
 
@@ -53,4 +57,17 @@ public class GameController {
     public boolean isGameOver() {
         return gameManager.isGameOver();
     }
+
+    public void prepareResume(int completedWave) {
+        gameManager.prepareResume(completedWave);
+    }
+
+    public java.util.List<model.Enemy> getEnemiesSnapshot() {
+        return gameManager.getEnemiesSnapshot();
+    }
+
+    public String getDifficulty() {
+        return gameManager.getDifficulty();
+    }
+
 }

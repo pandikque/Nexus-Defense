@@ -6,13 +6,11 @@ import java.util.Iterator;
 import java.sql.SQLException;
 
 import model.Tower;
-import model.RocketLauncher;
-import model.TeslaTower;
-
-import dao.ScoreDAO;
 import model.Player;
 import model.NexusCore;
 import model.Enemy;
+
+import dao.ScoreDAO;
 
 public class GameManager {
 
@@ -27,7 +25,12 @@ public class GameManager {
     private boolean gameOver;
     private boolean scoreSaveAttempted;
 
+    // Constructor
     public GameManager(Player player) {
+        this(player, "Normal");
+    }
+
+    public GameManager(Player player, String difficulty) {
 
         if (player == null) {
             throw new IllegalArgumentException(
@@ -39,7 +42,7 @@ public class GameManager {
 
         nexusCore = new NexusCore(500, 100);
 
-        waveManager = new WaveManager();
+        waveManager = new WaveManager(difficulty);
         economyManager = new EconomyManager();
         collisionManager = new CollisionManager();
         scoreDAO = new ScoreDAO();
@@ -50,115 +53,98 @@ public class GameManager {
 
     // Memulai permainan
     public void startGame() {
-        if (!gameOver && waveManager.getCurrentWave() == 0) {
+
+        if (!gameOver && waveManager.getEnemiesToSpawn() == 0
+                && waveManager.getEnemies().isEmpty()) {
             waveManager.startNextWave();
         }
     }
 
     // Memperbarui permainan
-public void update(double deltaTime, List<Tower> towers) {
+    public void update(double deltaTime, List<Tower> towers) {
 
-    if (gameOver) {
-        return;
-    }
-
-    // Memperbarui wave
-    waveManager.update(deltaTime);
-
-    // Memperbarui dan menjalankan serangan tower
-    for (Tower tower : towers) {
-
-        tower.update(deltaTime);
-
-        if (!tower.canAttack()) {
-            continue;
+        if (gameOver) {
+            return;
         }
 
-        Enemy target = null;
+        // 1. Memperbarui wave
+        waveManager.update(deltaTime);
 
-        // Mencari musuh yang berada dalam jangkauan tower
-        for (Enemy enemy : waveManager.getEnemies()) {
+        // 2. Memperbarui dan menjalankan serangan tower
+        for (Tower tower : towers) {
 
-            if (enemy != null && !enemy.isDead()
-                    && tower.isInRange(enemy)) {
+            tower.update(deltaTime);
 
-                target = enemy;
-                break;
-            }
-        }
-
-        // Menyerang musuh
-        if (target != null) {
-
-            if (tower instanceof RocketLauncher) {
-
-                ((RocketLauncher) tower).attackArea(
-                    target, waveManager.getEnemies()
-                );
-
-            } else if (tower instanceof TeslaTower) {
-
-                ((TeslaTower) tower).attackChain(
-                    waveManager.getEnemies()
-                );
-
-            } else {
-
-                tower.attack(target);
+            if (!tower.canAttack()) {
+                continue;
             }
 
-            tower.resetAttackCooldown();
-
-            // Memberikan hadiah untuk musuh yang berhasil dikalahkan
-            Iterator<Enemy> rewardIterator =
-                waveManager.getEnemies().iterator();
-
-            while (rewardIterator.hasNext()) {
-
-                Enemy enemy = rewardIterator.next();
-
-                if (enemy.isDead()) {
-
-                    player.addCredits(enemy.getCreditReward());
-                    player.addScore(enemy.getScoreReward());
-
-                    rewardIterator.remove();
+            boolean hasTarget = false;
+            for (Enemy enemy : waveManager.getEnemies()) {
+                if (enemy != null && !enemy.isDead() && tower.isInRange(enemy)) {
+                    hasTarget = true;
+                    break;
                 }
             }
-        }
-    }
 
-    // Memperbarui pergerakan musuh
-    Iterator<Enemy> iterator =
-        waveManager.getEnemies().iterator();
-
-    while (iterator.hasNext()) {
-
-        Enemy enemy = iterator.next();
-
-        enemy.update(deltaTime);
-
-        // Periksa apakah musuh mencapai Nexus
-        if (collisionManager.checkEnemyReachedNexus(
-                enemy, nexusCore.getX(), nexusCore.getY())) {
-
-            nexusCore.takeDamage(50);
-            enemy.takeDamage(enemy.getHp());
+            if (hasTarget) {
+                // Polimorfisme: Rocket, Tesla, Ice, dan Pulse mengatur pola serangannya sendiri.
+                tower.attackTargets(waveManager.getEnemies());
+                tower.resetAttackCooldown();
+            }
         }
 
-        // Hapus musuh yang sudah mati
-        if (enemy.isDead()) {
-            iterator.remove();
+        // 3. Memperbarui dan mengelola musuh
+        Iterator<Enemy> iterator =
+            waveManager.getEnemies().iterator();
+
+        while (iterator.hasNext()) {
+
+            Enemy enemy = iterator.next();
+
+            // Musuh mati mendapatkan reward
+            if (enemy.isDead()) {
+
+                player.addCredits(enemy.getCreditReward());
+                player.addScore(enemy.getScoreReward());
+
+                iterator.remove();
+                continue;
+            }
+
+            // Memperbarui pergerakan musuh
+            enemy.update(deltaTime);
+
+            // Memeriksa apakah musuh mencapai Nexus
+            if (collisionManager.checkEnemyReachedNexus(
+                    enemy,
+                    nexusCore.getX(),
+                    nexusCore.getY())) {
+
+                nexusCore.takeDamage(50);
+
+                iterator.remove();
+            }
+        }
+
+        // 4. Memeriksa apakah Nexus hancur
+        if (nexusCore.isDestroyed()) {
+
+            gameOver = true;
+            saveFinalScore();
+            return;
+        }
+
+        // 5. Memeriksa apakah wave selesai
+        if (waveManager.isWaveFinished()) {
+
+            waveManager.startNextWave();
+
+            System.out.println(
+                "Memulai Wave " + waveManager.getCurrentWave()
+            );
         }
     }
-
-    // Periksa apakah Nexus hancur
-    if (nexusCore.isDestroyed()) {
-
-        gameOver = true;
-        saveFinalScore();
-    }
-}
 
     // Menyimpan skor akhir ke database
     private void saveFinalScore() {
@@ -178,13 +164,21 @@ public void update(double deltaTime, List<Tower> towers) {
             );
 
             if (saved) {
-                System.out.println("Skor akhir berhasil disimpan!");
+                System.out.println(
+                    "Skor akhir berhasil disimpan!"
+                );
             } else {
-                System.out.println("Skor akhir gagal disimpan!");
+                System.out.println(
+                    "Skor akhir gagal disimpan!"
+                );
             }
 
         } catch (SQLException e) {
-            System.out.println("Terjadi kesalahan saat menyimpan skor!");
+
+            System.out.println(
+                "Terjadi kesalahan saat menyimpan skor!"
+            );
+
             e.printStackTrace();
         }
     }
@@ -194,19 +188,37 @@ public void update(double deltaTime, List<Tower> towers) {
         return player;
     }
 
+    // Mengambil Nexus Core
     public NexusCore getNexusCore() {
         return nexusCore;
     }
 
+    // Mengambil WaveManager
     public WaveManager getWaveManager() {
         return waveManager;
     }
 
+    // Mengambil EconomyManager
     public EconomyManager getEconomyManager() {
         return economyManager;
     }
 
+    // Memeriksa status game
     public boolean isGameOver() {
         return gameOver;
     }
+
+    public List<Enemy> getEnemiesSnapshot() {
+        return new java.util.ArrayList<>(waveManager.getEnemies());
+    }
+
+
+    public void prepareResume(int completedWave) {
+        waveManager.setCurrentWaveBeforeStart(Math.max(0, completedWave - 1));
+    }
+
+    public String getDifficulty() {
+        return waveManager.getDifficulty();
+    }
+
 }

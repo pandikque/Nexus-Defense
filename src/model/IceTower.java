@@ -34,4 +34,7 @@ public class IceTower extends Tower {
     public double getSlowDuration() {
         return  slowDuration;
     }
+    @Override
+    public String getTowerType() { return "IceTower"; }
+
 }
