@@ -357,14 +357,12 @@ final class SpriteRenderer {
             if (r.nextDouble() < 0.4 && pulse < 0.2) continue;
             Path2D.Double arc = new Path2D.Double();
             arc.moveTo(0, -27);
-            double px = 0, py = -27;
             for (int k = 1; k <= 3; k++) {
                 double f = k / 3.0;
                 double nx = sg * 8.5 * f + (r.nextDouble() - 0.5) * 5;
                 double ny = -27 - 1 * f + (r.nextDouble() - 0.5) * 5;
                 if (k == 3) { nx = sg * 8.5; ny = -28; }
                 arc.lineTo(nx, ny);
-                px = nx; py = ny;
             }
             s.setColor(new Color(235, 215, 255, 200));
             s.draw(arc);
