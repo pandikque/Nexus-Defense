@@ -24,17 +24,21 @@ public class TeslaTower extends Tower {
     //Serang beberapa musuh sekaligus
     public void attackChain(List<Enemy> enemies){
         int targetsHit = 0;
+        List<Enemy> hitTargets = new java.util.ArrayList<>();
 
         for (Enemy enemy : enemies) {
             if (enemy != null && !enemy.isDead() && isInRange(enemy)){
                 enemy.takeDamage(getDamage());
                 targetsHit++;
+                hitTargets.add(enemy);
 
                 if (targetsHit >= maxTargets){
                     break;
                 }
             }
         }
+
+        notifyAttack(hitTargets);
     }
 
     @Override

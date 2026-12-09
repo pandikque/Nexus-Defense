@@ -10,11 +10,17 @@ public abstract class Enemy extends GameObject implements Damageable {
     private double speed;
     private double slowMultiplier = 1.0;
     private double slowDuration = 0;
+    private final double maxHp;
+
+    // Jalur waypoint yang diikuti musuh (null = lurus ke target)
+    private double[][] route;
+    private int routeIndex = 1;
 
     // Constructor
     public Enemy(double x, double y, double hp, double speed) {
         super(x, y);
         this.hp = hp;
+        this.maxHp = hp;
         this.speed = speed;
     }
 
@@ -61,6 +67,16 @@ public abstract class Enemy extends GameObject implements Damageable {
         return hp;
     }
 
+    // HP maksimum musuh (dipakai untuk health bar)
+    public double getMaxHp() {
+        return maxHp;
+    }
+
+    // Apakah musuh sedang terkena efek slow (dipakai untuk efek visual es)
+    public boolean isSlowed() {
+        return slowDuration > 0;
+    }
+
     // Mengambil speed musuh
     public double getSpeed() {
         return speed;
@@ -69,6 +85,39 @@ public abstract class Enemy extends GameObject implements Damageable {
     // Memeriksa apakah musuh sudah mati
     public boolean isDead() {
         return hp <= 0;
+    }
+
+    // Mengatur jalur waypoint yang harus diikuti musuh
+    public void setRoute(double[][] route) {
+        this.route = route;
+        this.routeIndex = 1;
+    }
+
+    // Bergerak mengikuti jalur waypoint; jika tidak ada jalur, langsung ke target
+    protected void followRoute(double targetX, double targetY, double deltaTime) {
+        if (route == null || route.length == 0) {
+            moveTowards(targetX, targetY, deltaTime);
+            return;
+        }
+
+        // Jarak yang bisa ditempuh frame ini; sisa jarak diteruskan ke belokan berikutnya
+        double remaining = getSpeed() * slowMultiplier * deltaTime;
+
+        while (remaining > 0 && routeIndex < route.length) {
+            double wx = route[routeIndex][0];
+            double wy = route[routeIndex][1];
+            double dist = Math.hypot(wx - getX(), wy - getY());
+
+            if (dist <= remaining) {
+                setPosition(wx, wy);
+                remaining -= dist;
+                routeIndex++;
+            } else {
+                setPosition(getX() + (wx - getX()) / dist * remaining,
+                            getY() + (wy - getY()) / dist * remaining);
+                remaining = 0;
+            }
+        }
     }
 
     // Pergerakan musuh

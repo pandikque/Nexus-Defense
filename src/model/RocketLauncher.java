@@ -29,6 +29,8 @@ public class RocketLauncher extends Tower {
 
         double impactX = target.getX();
         double impactY = target.getY();
+        List<Enemy> hitEnemies = new java.util.ArrayList<>();
+        hitEnemies.add(target); // target utama selalu pertama (titik ledakan)
 
         for (Enemy enemy : enemies){
             if (enemy !=null && !enemy.isDead()){
@@ -39,9 +41,14 @@ public class RocketLauncher extends Tower {
 
                 if(distance <= splashRadius) {
                     enemy.takeDamage(getDamage());
+                    if (enemy != target) {
+                        hitEnemies.add(enemy);
+                    }
                 }
             }
         }
+
+        notifyAttack(hitEnemies);
     }
 
     @Override 

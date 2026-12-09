@@ -90,7 +90,7 @@ public class GameFrame extends JFrame {
         JButton button = new JButton(text);
         button.setFocusPainted(false);
         button.setFont(new Font("SansSerif", Font.BOLD, 14));
-        button.setForeground(Color.WHITE);
+        button.setForeground(Color.BLACK);
         button.setBackground(new Color(28, 117, 145));
         button.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -386,6 +386,7 @@ public class GameFrame extends JFrame {
                     double delta = Math.min(0.05, (now - previous) / 1_000_000_000.0);
                     previous = now;
                     gameController.update(delta);
+                    if (gamePanel != null) gamePanel.advanceAnimation(delta);
                     SwingUtilities.invokeLater(() -> {
                         if (gamePanel != null) gamePanel.repaint();
                         refreshGameStatus();

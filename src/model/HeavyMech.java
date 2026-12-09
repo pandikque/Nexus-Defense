@@ -16,7 +16,7 @@ public class HeavyMech extends Enemy {
     // HeavyMech otw target
     @Override
     public void move(double deltaTime) {
-        moveTowards(targetX, targetY, deltaTime);
+        followRoute(targetX, targetY, deltaTime);
     }
 
     

@@ -9,6 +9,7 @@ import model.Tower;
 import model.Player;
 import model.NexusCore;
 import model.Enemy;
+import model.PathLayout;
 
 import dao.ScoreDAO;
 
@@ -40,7 +41,7 @@ public class GameManager {
 
         this.player = player;
 
-        nexusCore = new NexusCore(500, 100);
+        nexusCore = new NexusCore(PathLayout.nexusX(), PathLayout.nexusY());
 
         waveManager = new WaveManager(difficulty);
         economyManager = new EconomyManager();

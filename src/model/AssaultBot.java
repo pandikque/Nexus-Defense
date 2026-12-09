@@ -15,7 +15,7 @@ public class AssaultBot extends Enemy{
     // AssaultBot otw target
     @Override
     public void move(double deltaTime) {
-        moveTowards(targetX, targetY, deltaTime);
+        followRoute(targetX, targetY, deltaTime);
     }
 
 

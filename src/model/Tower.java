@@ -1,6 +1,7 @@
 
 package model;
 
+import interfaces.AttackListener;
 import interfaces.Attackable;
 import interfaces.Upgradable;
 import java.util.List;
@@ -15,6 +16,9 @@ public abstract class Tower extends GameObject implements Attackable, Upgradable
     // Cooldown serangan
     private double attackCooldown;
     private double cooldownRemaining;
+
+    // Listener visual (opsional). Hanya untuk efek tampilan, tidak memengaruhi gameplay.
+    private AttackListener attackListener;
 
     public Tower(double x, double y, double damage, double range) {
         super(x, y);
@@ -41,6 +45,18 @@ public abstract class Tower extends GameObject implements Attackable, Upgradable
     }
 
     public abstract String getTowerType();
+
+    // Mendaftarkan listener serangan untuk kebutuhan efek visual
+    public void setAttackListener(AttackListener listener) {
+        this.attackListener = listener;
+    }
+
+    // Memberi tahu listener bahwa tower baru saja menyerang target tertentu
+    protected void notifyAttack(List<Enemy> targets) {
+        if (attackListener != null && targets != null && !targets.isEmpty()) {
+            attackListener.onTowerAttack(this, targets);
+        }
+    }
 
     // Mengatur cooldown tower
     public void setAttackCooldown(double cooldown) {

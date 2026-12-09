@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import model.Enemy;
+import model.PathLayout;
 import factory.EnemyFactory;
 
 public class WaveManager {
@@ -87,7 +88,9 @@ public class WaveManager {
         }
 
         Enemy enemy = enemyFactory.createEnemy(
-            enemyType, 0, 100, 500, 100
+            enemyType,
+            PathLayout.spawnX(), PathLayout.spawnY(),
+            PathLayout.nexusX(), PathLayout.nexusY()
         );
 
         enemies.add(enemy);

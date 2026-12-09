@@ -17,7 +17,7 @@ public class ScoutDrone extends Enemy {
     // ScoutDrone bergerak menuju target
     @Override
     public void move(double deltaTime) {
-        moveTowards(targetX, targetY, deltaTime);
+        followRoute(targetX, targetY, deltaTime);
     }
 
     // Reward credit

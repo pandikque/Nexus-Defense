@@ -19,6 +19,7 @@ public class IceTower extends Tower {
         if (target != null && !target.isDead() && isInRange(target)){
             target.takeDamage(getDamage());
             target.applySlow(slowMultiplier, slowDuration);
+            notifyAttack(java.util.Collections.singletonList(target));
         }
     }
 

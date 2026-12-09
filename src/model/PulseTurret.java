@@ -14,6 +14,7 @@ public class PulseTurret extends Tower {
     public void attack(Enemy target){
         if (target != null && !target.isDead() && isInRange(target)){
             target.takeDamage(getDamage());
+            notifyAttack(java.util.Collections.singletonList(target));
         }
     }
 

@@ -21,6 +21,7 @@ public class TowerController {
     private TowerFactory towerFactory;
 
     private List<Tower> towers;
+    private interfaces.AttackListener attackListener;
 
     public TowerController(Player player) {
 
@@ -58,12 +59,24 @@ public class TowerController {
             return false;
         }
 
+        // Hubungkan listener efek visual (jika sudah terpasang)
+        tower.setAttackListener(attackListener);
+
         // Masukkan tower ke daftar
         towers.add(tower);
 
         return true;
     }
 
+
+    // Mendaftarkan listener serangan (efek visual) untuk semua tower,
+    // termasuk tower yang sudah ada maupun yang dibeli kemudian.
+    public void setAttackListener(interfaces.AttackListener listener) {
+        this.attackListener = listener;
+        for (Tower tower : towers) {
+            tower.setAttackListener(listener);
+        }
+    }
 
     // Mengambil daftar tower
     public List<Tower> getTowers() {
