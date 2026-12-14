@@ -1,7 +1,16 @@
+# Compiled Java files
 out/
 build/
-saves/
+bin/
 *.class
+
+# Runtime data
+saves/
 *.log
+
+# IDE
 .idea/
 .vscode/
+
+# Distribution artifacts (uploaded to GitHub Releases)
+dist/
